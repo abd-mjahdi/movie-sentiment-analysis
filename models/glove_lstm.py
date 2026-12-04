@@ -7,7 +7,10 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-GLOVE_URL = "https://nlp.stanford.edu/data/glove.6B.zip"
+GLOVE_URLS = (
+    "https://huggingface.co/stanfordnlp/glove/resolve/main/glove.6B.zip",
+    "https://nlp.stanford.edu/data/glove.6B.zip",
+)
 
 
 @dataclass
@@ -48,8 +51,17 @@ def download_glove(glove_dir: str = "data/glove", dim: int = 100) -> Path:
 
     zip_path = target_dir / "glove.6B.zip"
     if not zip_path.exists():
-        print(f"Downloading GloVe embeddings from {GLOVE_URL}...")
-        urllib.request.urlretrieve(GLOVE_URL, zip_path)
+        last_err = None
+        for url in GLOVE_URLS:
+            try:
+                print(f"Downloading GloVe embeddings from {url}...")
+                urllib.request.urlretrieve(url, zip_path)
+                break
+            except Exception as exc:
+                last_err = exc
+                zip_path.unlink(missing_ok=True)
+        else:
+            raise RuntimeError(f"Failed to download GloVe from all mirrors: {last_err}")
 
     print(f"Extracting {txt_filename}...")
     with zipfile.ZipFile(zip_path, "r") as zf:
