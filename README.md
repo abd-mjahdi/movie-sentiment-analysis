@@ -26,6 +26,15 @@ Binary sentiment classification (positive vs negative) on IMDb movie reviews, co
 
 ## Quick Start (Google Colab GPU)
 
+### Option 1: Open the Colab Notebook (Recommended)
+
+Open [movie-sentiment-analysis.ipynb](movie-sentiment-analysis.ipynb) directly in Google Colab (select `Runtime -> Change runtime type -> T4 GPU`) and run all cells:
+
+- Direct link: `https://colab.research.google.com/github/abd-mjahdi/movie-sentiment-analysis/blob/main/movie-sentiment-analysis.ipynb`
+- Or in Colab: `File -> Upload notebook` and select `movie-sentiment-analysis.ipynb`.
+
+### Option 2: Run Commands Manually
+
 1. Clone the repository and install dependencies:
 
 ```bash
