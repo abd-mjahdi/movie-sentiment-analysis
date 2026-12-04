@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+CONTEXT.md
+
+# Generated dataset files
+data/*.csv
+data/*.json
+data/glove/
+checkpoints/
