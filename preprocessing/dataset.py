@@ -34,7 +34,7 @@ def load_and_split_imdb(
             pd.read_csv(test_path),
         )
 
-    dataset = load_dataset("imdb")
+    dataset = load_dataset("stanfordnlp/imdb")
     full_train_df = pd.DataFrame(dataset["train"])[["text", "label"]]
     test_df = pd.DataFrame(dataset["test"])[["text", "label"]]
 

@@ -20,7 +20,7 @@ Binary sentiment classification (positive vs negative) on IMDb movie reviews, co
 
 ## Dataset
 
-- **Source**: IMDb (`datasets.load_dataset("imdb")`), 50,000 balanced reviews (50% positive, 50% negative)
+- **Source**: IMDb (`datasets.load_dataset("stanfordnlp/imdb")`), 50,000 balanced reviews (50% positive, 50% negative)
 - **Fixed split (`seed=42`)**: 20,000 train / 5,000 validation (stratified) / 25,000 official test
 - **Max sequence length**: 256 tokens for both models
 

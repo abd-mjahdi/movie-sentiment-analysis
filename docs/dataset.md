@@ -1,7 +1,7 @@
 # Dataset: IMDb Movie Reviews
 
 ## Source
-- Loaded via Hugging Face `datasets` (`load_dataset("imdb")`).
+- Loaded via Hugging Face `datasets` (`load_dataset("stanfordnlp/imdb")`).
 - Task: Binary sentiment classification (`0` = negative, `1` = positive).
 
 ## Taille et répartition des classes
