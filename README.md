@@ -79,10 +79,20 @@ python -m training.compare_models
 | Epochs | 10 | 3 (linear warmup `0.1`) |
 | Seed | 42 | 42 |
 
-## Results
+## Results (IMDb Test Set, 25,000 Reviews)
 
-After running the training scripts on Colab, check the generated outputs in `results/`:
+| Metric | Model A (GloVe + LSTM) | Model B (BERT) |
+| --- | --- | --- |
+| Accuracy | 0.8692 | 0.9225 |
+| Precision | 0.8696 | 0.9173 |
+| Recall | 0.8686 | 0.9287 |
+| F1 Score | 0.8691 | 0.9230 |
+| Training Time (s) | 166.84 | 2875.88 |
+| Trainable Params | 3,131,298 | 109,483,778 |
 
-- [results/lstm_results.md](results/lstm_results.md): Model A metrics, confusion matrix, training curves, error analysis
-- [results/bert_results.md](results/bert_results.md): Model B metrics, confusion matrix, training curves, error analysis
-- [results/comparison.md](results/comparison.md): Side-by-side comparison table and bar chart (`results/model_comparison.png`)
+- **Takeaway**: BERT achieves +5.33% higher accuracy and +5.39% higher F1, while GloVe + LSTM trains ~17x faster with ~35x fewer parameters.
+- Detailed reports and plots:
+  - [results/lstm_results.md](results/lstm_results.md): Model A metrics, confusion matrix, training curves, error analysis
+  - [results/bert_results.md](results/bert_results.md): Model B metrics, confusion matrix, training curves, error analysis
+  - [results/comparison.md](results/comparison.md): Side-by-side comparison and bar chart ([results/model_comparison.png](results/model_comparison.png))
+  - [docs/project_report.md](docs/project_report.md): Full project report and conclusion

@@ -1,0 +1,119 @@
+{
+  "model_name": "GloVe + LSTM",
+  "metrics": {
+    "accuracy": 0.8692,
+    "precision": 0.869613967643761,
+    "recall": 0.86864,
+    "f1": 0.8691267109581365,
+    "confusion_matrix": [
+      [
+        10872,
+        1628
+      ],
+      [
+        1642,
+        10858
+      ]
+    ]
+  },
+  "training_time_sec": 166.84,
+  "trainable_params": 3131298,
+  "hyperparams": {
+    "embedding_dim": 100,
+    "hidden_dim": 128,
+    "num_layers": 2,
+    "bidirectional": true,
+    "dropout": 0.5,
+    "num_classes": 2,
+    "freeze_embeddings": false,
+    "pad_idx": 0,
+    "glove_dim": 100,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "epochs": 10,
+    "max_length": 256,
+    "seed": 42
+  },
+  "error_examples": [
+    {
+      "index": 4118,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9997,
+      "prob_pos": 0.9997,
+      "snippet": "This is definitely one of the best Kung fu movies in the history of Cinema. The screenplay is really well done (which is not often the case for this type of movies) and you can see that Chuck (in one of his first role)is a great actor. The "
+    },
+    {
+      "index": 6546,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9997,
+      "prob_pos": 0.9997,
+      "snippet": "Masterpiece. Carrot Top blows the screen away. Never has one movie captured the essence of the human spirit quite like \"Chairman of the Board.\" 10/10... don't miss this instant classic."
+    },
+    {
+      "index": 12061,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9997,
+      "prob_pos": 0.9997,
+      "snippet": "This movie was pure genius. John Waters is brilliant. It is hilarious and I am not sick of it even after seeing it about 20 times since I bought it a few months ago. The acting is great, although Ricki Lake could have been better. And Johnn"
+    },
+    {
+      "index": 184,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9995,
+      "prob_pos": 0.9995,
+      "snippet": "Just watched on UbuWeb this early experimental short film directed by William Vance and Orson Welles. Yes, you read that right, Orson Welles! Years before he gained fame for radio's \"The War of the Worlds\" and his feature debut Citizen Kane"
+    },
+    {
+      "index": 5009,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9995,
+      "prob_pos": 0.9995,
+      "snippet": "This was a very nice concert by the one and only MJ. The choreography was excellent and the costumes were decent. The vocals were okay. i have to admit that his vocals were crap on Human Nature and Billie Jean. You couldn't hear him half th"
+    },
+    {
+      "index": 24521,
+      "true_label": "Positive",
+      "pred_label": "Negative",
+      "confidence": 0.9994,
+      "prob_pos": 0.0006,
+      "snippet": "Toy Soldiers is an okay action movie but what really stands out is the amount of effort that the scriptwriters and director put into portraying American counter-terrorist forces accurately. Just check out the end credits--there are more tha"
+    },
+    {
+      "index": 4966,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9993,
+      "prob_pos": 0.9993,
+      "snippet": "Ruggero Deodato is often credited for inventing the cannibal subgenre with JUNGLE HOLOCAUST in 1975. But director Umberto Lenzi, usually acknowledged as a Deodato rip-off, directed THE MAN FROM DEEP RIVER 3 years earlier in 1972. Is it a wo"
+    },
+    {
+      "index": 7993,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9993,
+      "prob_pos": 0.9993,
+      "snippet": "<br /><br />I was fascinated to read the range of opinions on `Circus' from `awesome, breathtaking, brilliant' and most things between right down to `Golden Turkey candidate'. I find myself in the latter camp.<br /><br />The producers obvio"
+    },
+    {
+      "index": 8192,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9993,
+      "prob_pos": 0.9993,
+      "snippet": "The Brave One is about a New York radio show host named Erica Bain (Jodie Foster). Her life is a dream living in the city she grew up in and loves. She has her great fianc\u00e9 David (Naveen Andrews), whom she is planning to marry. But one nigh"
+    },
+    {
+      "index": 8437,
+      "true_label": "Negative",
+      "pred_label": "Positive",
+      "confidence": 0.9993,
+      "prob_pos": 0.9993,
+      "snippet": "Well, This was my first IMAX experience so I was pretty blown away about that, primarily; although with hindsight, I can't help wishing that it had been some other (less monochrome)film.<br /><br />Magnificent Desolation very much had the \""
+    }
+  ]
+}
