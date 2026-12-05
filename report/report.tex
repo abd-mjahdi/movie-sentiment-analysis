@@ -1,0 +1,290 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[top=3.2cm,bottom=2.2cm,left=2.2cm,right=2.2cm,headheight=48pt,headsep=18pt]{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{parskip}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\includegraphics[height=1.2cm]{logo_hassan1.png}}
+\fancyhead[R]{\includegraphics[height=1.2cm]{logo-ensa-berrechid.png}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\fancypagestyle{cover}{
+  \fancyhf{}
+  \fancyhead[L]{\includegraphics[height=1.2cm]{logo_hassan1.png}}
+  \fancyhead[R]{\includegraphics[height=1.2cm]{logo-ensa-berrechid.png}}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\begin{document}
+
+% -------------------- PAGE DE GARDE --------------------
+\begin{titlepage}
+\thispagestyle{cover}
+\centering
+\vspace*{0.8cm}
+
+{\Large\textbf{Université Hassan 1\textsuperscript{er}}}\\[0.3cm]
+{\large École Nationale des Sciences Appliquées}\\[0.2cm]
+{\large Berrechid}
+
+\vspace{1.2cm}
+\rule{\linewidth}{0.8pt}
+\vspace{0.5cm}
+
+{\LARGE\textbf{Rapport de Projet}}\\[0.4cm]
+{\Large\textbf{Analyse de Sentiments sur Critiques de Films (IMDb)}}
+
+\vspace{0.5cm}
+\rule{\linewidth}{0.8pt}
+
+\vspace{1.2cm}
+{\large Filière : Génie Informatique}\\[0.3cm]
+{\large Semestre 9}\\[0.3cm]
+{\large Module : Intelligence Artificielle}
+
+\vspace{1.5cm}
+\begin{tabular}{@{}l l@{}}
+\textbf{Réalisé par :} & Abdelouahab Mjahdi \\
+                       & Youness Sahraoui \\[0.5cm]
+\textbf{Encadré par :} & Wijdan Kaiss
+\end{tabular}
+
+\vfill
+{\large Année universitaire : 2026/2027}
+\vspace*{0.5cm}
+\end{titlepage}
+
+% -------------------- PAGE 2 : GITHUB & WORKFLOW --------------------
+\newpage
+\section*{Dépôt GitHub et Environnement de Travail}
+
+L'ensemble du code source, des scripts d'entraînement, du notebook Colab et des résultats générés est hébergé sur notre dépôt GitHub :
+
+\begin{center}
+\fbox{\parbox{0.88\textwidth}{\centering\vspace{0.25cm}
+\textbf{Dépôt GitHub du projet :}\\[0.15cm]
+\url{https://github.com/abd-mjahdi/movie-sentiment-analysis}
+\vspace{0.25cm}}}
+\end{center}
+
+\subsection*{Organisation et Outils Collaboratifs}
+Ce projet a été développé en binôme selon un flux de travail modulaire et reproductible :
+\begin{itemize}
+  \item \textbf{GitHub} : Centralisation du code Python découpé en quatre modules (\texttt{preprocessing/}, \texttt{models/}, \texttt{training/}, \texttt{evaluation/}), gestion des versions et collaboration entre les deux étudiants.
+  \item \textbf{Google Colab (GPU T4)} : Exécution des phases de préparation des données, d'entraînement et d'évaluation via le notebook \texttt{movie-sentiment-analysis.ipynb}, permettant de bénéficier de l'accélération GPU.
+  \item \textbf{Google Drive} : Montage dans l'environnement Colab afin de sauvegarder de façon persistante les meilleurs poids des modèles (\texttt{checkpoints/*.pt}), ces fichiers volumineux étant exclus de Git via \texttt{.gitignore}.
+  \item \textbf{Dossier \texttt{results/}} : Génération automatique des métriques (JSON), des matrices de confusion, des courbes d'apprentissage et des synthèses Markdown.
+\end{itemize}
+
+% -------------------- PAGE 3 : TABLE DES MATIERES --------------------
+\newpage
+\tableofcontents
+
+% -------------------- SECTION 1 --------------------
+\newpage
+\section{Introduction, Problématique et Objectifs}
+
+L'analyse de sentiments (\textit{Sentiment Analysis}) est une tâche fondamentale du traitement automatique du langage naturel (NLP) visant à extraire automatiquement l'opinion ou la polarité exprimée dans un texte. Dans le domaine cinématographique, les plateformes comme IMDb accumulent des dizaines de milliers de critiques rédigées par des utilisateurs, dont l'exploitation manuelle est impossible à grande échelle.
+
+\subsection{Défis de la classification de critiques}
+Contrairement à de courts messages sur les réseaux sociaux, les critiques de films présentent plusieurs difficultés linguistiques majeures :
+\begin{itemize}
+  \item \textbf{Longueur et structure narrative} : Une critique contient souvent un résumé neutre de l'intrigue avant d'exprimer l'avis réel en fin de texte.
+  \item \textbf{Négations et nuances} : Des expressions comme \textit{« not bad at all »} ou des avis mitigés inversent le sens lexical des mots pris isolément.
+  \item \textbf{Sarcasme et second degré} : Un lecteur peut employer des termes très élogieux (\textit{« masterpiece »}, \textit{« 10/10 »}) de manière ironique pour dénigrer un film.
+\end{itemize}
+
+\subsection{Objectifs du projet}
+L'objectif est de concevoir un système complet de classification binaire (\textbf{positif = 1} vs \textbf{négatif = 0}) sous PyTorch et de comparer équitablement deux générations d'architectures NLP sur les mêmes données :
+\begin{enumerate}
+  \item \textbf{Modèle A (Approche récurrente)} : Plongements lexicaux pré-entraînés \textbf{GloVe} combinés à un réseau \textbf{BiLSTM}.
+  \item \textbf{Modèle B (Approche Transformer)} : Modèle pré-entraîné \textbf{BERT} affiné (\textit{fine-tuned}) via Hugging Face \texttt{transformers}.
+\end{enumerate}
+
+% -------------------- SECTION 2 --------------------
+\newpage
+\section{Jeu de Données et Prétraitement}
+
+\subsection{Présentation du dataset IMDb}
+Nous utilisons le jeu de données standard \textbf{IMDb} chargé via Hugging Face \texttt{datasets} (\texttt{stanfordnlp/imdb}). Il regroupe \textbf{50\,000 critiques} en anglais parfaitement équilibrées entre les deux classes (25\,000 positives et 25\,000 négatives).
+
+Afin de garantir une comparaison rigoureuse entre les deux modèles sans fuite de données (\textit{data leakage}), un découpage stratifié fixe avec une graine aléatoire constante (\texttt{seed = 42}) est généré une seule fois et partagé par les deux pipelines :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Sous-ensemble} & \textbf{Total} & \textbf{Négatives (0)} & \textbf{Positives (1)} \\
+\midrule
+Entraînement (\textit{Train}) & 20\,000 & 10\,000 & 10\,000 \\
+Validation (\textit{Val}) & 5\,000 & 2\,500 & 2\,500 \\
+Test officiel (\textit{Test}) & 25\,000 & 12\,500 & 12\,500 \\
+\bottomrule
+\end{tabular}
+\caption{Répartition fixe du dataset IMDb (\texttt{seed = 42}).}
+\end{table}
+
+\subsection{Pipeline de nettoyage et tokenisation}
+Les textes bruts d'IMDb contiennent des balises HTML (notamment \texttt{<br />}) et des espaces irréguliers. Une étape commune supprime ces balises par expression régulière et normalise les espaces. La longueur maximale est fixée à \textbf{256 tokens} pour les deux modèles afin d'offrir un compromis optimal entre couverture textuelle et vitesse d'entraînement sur GPU T4.
+
+Chaque modèle applique ensuite une tokenisation adaptée à sa représentation :
+\begin{itemize}
+  \item \textbf{GloVe + LSTM} : Conversion en minuscules, suppression de la ponctuation et découpage par espaces blancs. Un vocabulaire de \textbf{25\,000 mots} les plus fréquents (fréquence minimale égale à 2) est construit uniquement sur l'ensemble d'entraînement, complété par les tokens spéciaux \texttt{<pad>} (indice 0) et \texttt{<unk>} (indice 1).
+  \item \textbf{BERT} : Conservation de la ponctuation et utilisation du tokenizer WordPiece officiel (\texttt{bert-base-uncased}) avec ajout des tokens \texttt{[CLS]} et \texttt{[SEP]}, masques d'attention et padding à 256 tokens.
+\end{itemize}
+
+% -------------------- SECTION 3 --------------------
+\newpage
+\section{Architectures des Modèles}
+
+\subsection{Modèle A : GloVe + BiLSTM}
+Les vecteurs statiques pré-entraînés \texttt{glove.6B.100d} (dimension 100) sont alignés sur notre vocabulaire de 25\,000 mots : \textbf{24\,673 mots} trouvent une correspondance exacte dans GloVe (soit 98.7\,\% de couverture), les mots hors vocabulaire étant initialisés selon une loi normale $\mathcal{N}(0, 0.1)$ et le token \texttt{<pad>} fixé à zéro. Les poids d'embedding restent affinables durant l'entraînement (\texttt{freeze\_embeddings = False}).
+
+L'architecture du classifieur \texttt{GloVeLSTMClassifier} s'articule comme suit :
+\begin{enumerate}
+  \item \textbf{Couche d'Embedding} ($25\,000 \times 100$) suivie d'un \textbf{Dropout} ($p = 0.5$).
+  \item \textbf{BiLSTM à 2 couches} (\texttt{hidden\_dim = 128} par direction) utilisant \texttt{pack\_padded\_sequence} pour ignorer les positions de padding et ne pas biaiser l'état caché final.
+  \item \textbf{Concaténation} des derniers états cachés avant et arrière de la couche supérieure (vecteur de dimension $256$).
+  \item \textbf{Dropout} ($p = 0.5$) et \textbf{couche linéaire} projetant vers 2 logits de sortie.
+\end{enumerate}
+
+\subsection{Modèle B : BERT Fine-tuné}
+Contrairement aux plongements statiques de GloVe où chaque mot possède un vecteur unique quel que soit son contexte, \textbf{BERT} (\textit{Bidirectional Encoder Representations from Transformers}) calcule des représentations contextuelles via 12 couches d'encodeurs Transformer et des mécanismes d'auto-attention multi-têtes.
+
+Nous utilisons \texttt{bert-base-uncased} via \texttt{AutoModelForSequenceClassification} muni d'une tête linéaire sur la représentation du token \texttt{[CLS]}. Le fine-tuning emploie l'optimiseur \textbf{AdamW} (avec décroissance des poids \texttt{0.01}), un clipping de gradient à \texttt{1.0}, ainsi qu'un scheduler linéaire avec \textit{warmup} sur les 10\,\% premiers pas d'optimisation.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Hyperparamètre} & \textbf{Modèle A (GloVe + BiLSTM)} & \textbf{Modèle B (BERT)} \\
+\midrule
+Backbone / Embeddings & \texttt{glove.6B.100d} & \texttt{bert-base-uncased} \\
+Longueur maximale & 256 tokens & 256 tokens \\
+Taille de batch & 64 & 16 \\
+Optimiseur & Adam & AdamW (\texttt{weight\_decay = 0.01}) \\
+Taux d'apprentissage & $10^{-3}$ & $2 \times 10^{-5}$ (warmup 10\,\%) \\
+Fonction de perte & CrossEntropyLoss & CrossEntropyLoss \\
+Nombre d'epochs & 10 & 3 \\
+Paramètres entraînables & 3\,131\,298 & 109\,483\,778 \\
+\bottomrule
+\end{tabular}
+\caption{Synthèse des architectures et hyperparamètres (\texttt{seed = 42}).}
+\end{table}
+
+% -------------------- SECTION 4 --------------------
+\newpage
+\section{Protocole d'Évaluation et Résultats Expérimentaux}
+
+\subsection{Métriques d'évaluation}
+Pour chaque modèle, le checkpoint maximisant l'accuracy sur le jeu de validation est restauré avant l'évaluation finale sur les 25\,000 critiques de test. Nous mesurons quatre métriques standards dérivées des vrais positifs ($TP$), vrais négatifs ($TN$), faux positifs ($FP$) et faux négatifs ($FN$) :
+
+\begin{align*}
+\text{Accuracy} &= \frac{TP + TN}{TP + TN + FP + FN}, &
+\text{Précision} &= \frac{TP}{TP + FP}, \\[0.3cm]
+\text{Rappel} &= \frac{TP}{TP + FN}, &
+\text{F1} &= \frac{2 \times \text{Précision} \times \text{Rappel}}{\text{Précision} + \text{Rappel}}
+\end{align*}
+
+\subsection{Résultats quantitatifs}
+Le tableau ci-dessous récapitule les scores mesurés sur le jeu de test ainsi que le temps total d'entraînement sur GPU T4 :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Métrique} & \textbf{GloVe + LSTM} & \textbf{BERT (\texttt{bert-base-uncased})} \\
+\midrule
+Accuracy & 0.8692 & \textbf{0.9225} \\
+Précision & 0.8696 & \textbf{0.9173} \\
+Rappel & 0.8686 & \textbf{0.9287} \\
+F1-score & 0.8691 & \textbf{0.9230} \\
+Temps d'entraînement (s) & \textbf{166.84} ($\approx 2.8$ min) & 2875.88 ($\approx 47.9$ min) \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des performances sur le jeu de test IMDb (25\,000 critiques).}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{model_comparison.png}
+\caption{Comparaison visuelle des métriques entre GloVe + LSTM et BERT.}
+\end{figure}
+
+\subsection{Matrices de confusion et dynamique d'apprentissage}
+Sur le jeu de test, le BiLSTM obtient $TN = 10\,872$, $FP = 1\,628$, $FN = 1\,642$ et $TP = 10\,858$ (soit 3\,270 erreurs). BERT atteint $TN = 11\,454$, $FP = 1\,046$, $FN = 891$ et $TP = 11\,609$ (soit 1\,937 erreurs, une réduction de 40.8\,\% du nombre total d'erreurs).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{lstm_confusion_matrix.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{bert_confusion_matrix.png}
+\end{minipage}
+\caption{Matrices de confusion : GloVe + LSTM (à gauche) et BERT (à droite).}
+\end{figure}
+
+L'observation des courbes d'apprentissage montre deux comportements distincts :
+\begin{itemize}
+  \item \textbf{GloVe + LSTM} : L'accuracy d'entraînement progresse de 0.6727 (epoch 1) à 0.9667 (epoch 10), tandis que la validation atteint un plateau autour de 0.8964 (epoch 8) avec une remontée de la perte de validation dès l'epoch 7, traduisant un début de sur-apprentissage.
+  \item \textbf{BERT} : La convergence est très rapide grâce au pré-entraînement. Dès l'epoch 2, l'accuracy de validation atteint 0.9186 avec une perte minimale de 0.2698, justifiant le choix de 3 epochs pour éviter le sur-apprentissage.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{lstm_training_curves.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{bert_training_curves.png}
+\end{minipage}
+\caption{Courbes de perte et d'accuracy : GloVe + LSTM (à gauche) et BERT (à droite).}
+\end{figure}
+
+% -------------------- SECTION 5 --------------------
+\newpage
+\section{Analyse Détaillée des Erreurs}
+
+L'inspection des dix erreurs les plus confiantes sur le jeu de test révèle les limites propres à chaque architecture :
+
+\begin{itemize}
+  \item \textbf{Sarcasme et ironie (GloVe + LSTM)} : 9 des 10 erreurs les plus confiantes du BiLSTM sont des faux positifs (confiance $> 0.999$). Par exemple, la critique \textit{« Masterpiece. Carrot Top blows the screen away... 10/10... don't miss this instant classic »} (vraie classe : Négative) est interprétée littéralement à cause des mots positifs isolés.
+  \item \textbf{Citations et retournements (GloVe + LSTM)} : Une critique négative citant d'abord les éloges d'autres spectateurs (\textit{« awesome, breathtaking, brilliant... I find myself in the latter camp »}) trompe le modèle séquentiel.
+  \item \textbf{Vocabulaire paradoxal (BERT)} : Les 10 erreurs les plus confiantes de BERT (confiance $\approx 0.998$) sont des faux négatifs. Il s'agit souvent de critiques de films cultes ou de série B appréciés au second degré malgré un lexique très négatif (\textit{« crassly pandering hunk of... junk »}, \textit{« absolute and utter filth »}).
+  \item \textbf{Troncature à 256 tokens} : Pour les critiques très longues dont les premiers paragraphes critiquent un aspect technique ou résument un passage sombre avant de recommander le film à la fin, la limite de 256 tokens masque le verdict final.
+\end{itemize}
+
+% -------------------- SECTION 6 --------------------
+\newpage
+\section{Conclusion et Perspectives}
+
+Ce projet a permis de mettre en œuvre et de comparer de manière rigoureuse deux approches de classification de sentiments sur IMDb dans un cadre reproductible.
+
+\textbf{BERT (\texttt{bert-base-uncased})} s'impose nettement en termes de qualité prédictive avec \textbf{92.25\,\% d'accuracy} et \textbf{0.9230 de F1-score} (soit +5.33 points d'accuracy par rapport à GloVe + BiLSTM), grâce à ses représentations contextuelles capables de mieux modéliser la syntaxe et les négations. En contrepartie, \textbf{GloVe + BiLSTM} reste environ \textbf{17 fois plus rapide} à entraîner (166.84\,s contre 2875.88\,s) avec \textbf{35 fois moins de paramètres}, ce qui en fait une alternative pertinente sous contrainte de ressources.
+
+\subsection*{Perspectives d'amélioration}
+Plusieurs pistes permettraient d'aller plus loin dans de futurs travaux :
+\begin{itemize}
+  \item Augmenter la longueur maximale à \textbf{512 tokens} pour BERT afin de réduire les erreurs dues à la troncature des critiques longues.
+  \item Tester des variantes plus compactes ou plus récentes telles que \textbf{DistilBERT} (meilleur compromis vitesse/précision) ou \textbf{RoBERTa}.
+  \item Déployer une interface web interactive avec \textbf{Gradio} sur Hugging Face Spaces en chargeant les checkpoints sauvegardés sur Google Drive.
+\end{itemize}
+
+\end{document}

@@ -230,3 +230,9 @@ data/*.csv
 data/*.json
 data/glove/
 checkpoints/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc

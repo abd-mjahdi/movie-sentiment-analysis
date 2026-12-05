@@ -1,5 +1,7 @@
 # Movie Sentiment Analysis (IMDb)
 
+**Authors**: Abdelouahab Mjahdi, Youness Sahraoui
+
 Binary sentiment classification (positive vs negative) on IMDb movie reviews, comparing two PyTorch approaches:
 
 - **Model A**: Pre-trained GloVe embeddings + Bidirectional LSTM
