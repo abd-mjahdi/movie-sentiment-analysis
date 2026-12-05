@@ -69,6 +69,43 @@ python -m training.train_bert
 python -m training.compare_models
 ```
 
+## Demo App (Streamlit)
+
+A standalone Streamlit app ([app.py](app.py)) is included to demonstrate both trained models side by side on custom movie reviews, alongside the benchmark results and plots.
+
+### Required Files
+The demo does not require the training scripts or full dataset—only:
+- `app.py` and `requirements-app.txt`
+- `models/` and `preprocessing/text_cleaning.py`
+- `imdb_checkpoints/bert_best.pt` and `imdb_checkpoints/lstm_best.pt` (gitignored)
+- `data/vocab.json` (generated via `python -m preprocessing.prepare_data` or copied from training)
+- `results/` *(optional, used for the Model Comparison & Results tab)*
+
+### Run Locally in a Virtual Environment
+
+1. Create and activate a virtual environment:
+
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+*(On macOS/Linux: `source venv/bin/activate`)*
+
+2. Install the demo dependencies:
+
+```bash
+pip install -r requirements-app.txt
+```
+
+3. Launch the app:
+
+```bash
+streamlit run app.py
+```
+
+> **Note:** On the first launch, `transformers` downloads and caches `bert-base-uncased` (~440 MB) from Hugging Face. Subsequent launches reuse the local cache and start in a few seconds.
+
 ## Hyperparameters
 
 | Parameter | Model A (GloVe + LSTM) | Model B (BERT) |

@@ -230,6 +230,7 @@ data/*.csv
 data/*.json
 data/glove/
 checkpoints/
+imdb_checkpoints/
 
 # LaTeX build artifacts
 *.aux
