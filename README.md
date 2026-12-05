@@ -40,7 +40,7 @@ Open [movie-sentiment-analysis.ipynb](movie-sentiment-analysis.ipynb) directly i
 1. Clone the repository and install dependencies:
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/abd-mjahdi/movie-sentiment-analysis.git
 cd movie-sentiment-analysis
 pip install -r requirements.txt
 ```
